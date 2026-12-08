@@ -8,6 +8,11 @@ on:
 
   workflow_dispatch:
 
+# Mencegah deployment berjalan bersamaan
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build and Deploy
@@ -35,8 +40,8 @@ jobs:
             echo "=== Update Source Code ==="
             git reset --hard origin/main
 
-            echo "=== Build Docker ==="
-            docker compose up -d --build
+            echo "=== Build and Restart Docker ==="
+            docker compose up -d --build --remove-orphans
 
             echo "=== Deployment Status ==="
             docker compose ps
