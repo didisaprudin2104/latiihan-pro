@@ -8,7 +8,6 @@ on:
 
   workflow_dispatch:
 
-# Mencegah deployment berjalan bersamaan
 concurrency:
   group: production-deploy
   cancel-in-progress: false
@@ -21,6 +20,35 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Validate GitHub Secrets
+        env:
+          HOST: ${{ secrets.SERVER_HOST }}
+          USER: ${{ secrets.SERVER_USER }}
+          PORT: ${{ secrets.SERVER_PORT }}
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          if [ -z "$HOST" ]; then
+            echo "ERROR: SERVER_HOST kosong"
+            exit 1
+          fi
+
+          if [ -z "$USER" ]; then
+            echo "ERROR: SERVER_USER kosong"
+            exit 1
+          fi
+
+          if [ -z "$PORT" ]; then
+            echo "ERROR: SERVER_PORT kosong"
+            exit 1
+          fi
+
+          if [ -z "$SSH_KEY" ]; then
+            echo "ERROR: SERVER_SSH_KEY kosong"
+            exit 1
+          fi
+
+          echo "Semua GitHub Secrets tersedia."
 
       - name: Deploy to aaPanel
         uses: appleboy/ssh-action@v1.2.2
